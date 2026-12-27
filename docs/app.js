@@ -98,6 +98,8 @@
           ...layer,
           angle: (i / layer.count) * TAU + layer.offset,
           phase: i * 1.7 + li * 0.83,
+          // Four outer petals carry one well-spaced inscription each.
+          label: li === 0 && [0, 2, 5, 7].includes(i),
           color: layer.color + ((i % 3) - 1) * 0.08
         });
       }
@@ -227,6 +229,35 @@
     // so overlapping petals never duplicate or collide with the lettering.
   }
 
+  function drawPetalLabel(p, spin, scale, cx, cy, tilt) {
+    if (!p.label || scale <= 0) return;
+    const u = 0.60;
+    const center = project(petalPoint(p, u, 0), spin, scale, cx, cy, tilt);
+    const before = project(petalPoint(p, u - 0.045, 0), spin, scale, cx, cy, tilt);
+    const after = project(petalPoint(p, u + 0.045, 0), spin, scale, cx, cy, tilt);
+    let angle = Math.atan2(after.y - before.y, after.x - before.x);
+    // Keep inscriptions upright as the rose rotates.
+    if (Math.cos(angle) < 0) angle += Math.PI;
+
+    ctx.save();
+    ctx.translate(center.x, center.y);
+    ctx.rotate(angle);
+    const size = Math.max(8, Math.min(13, scale * 0.075));
+    ctx.font = `700 ${size}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1.6, size * 0.20);
+    ctx.strokeStyle = 'rgba(86, 5, 35, .72)';
+    ctx.shadowColor = 'rgba(40, 0, 18, .75)';
+    ctx.shadowBlur = 4;
+    ctx.strokeText(WORD, 0, 0, scale * 0.43);
+    ctx.shadowBlur = 5;
+    ctx.fillStyle = '#fff0f6';
+    ctx.fillText(WORD, 0, 0, scale * 0.43);
+    ctx.restore();
+  }
+
   function drawCenter(cx, cy, scale, t) {
     const r = scale * .16;
     const g = ctx.createRadialGradient(cx - r * .28, cy - r * .35, 1, cx, cy, r);
@@ -295,6 +326,10 @@
     visiblePetals.sort((a, b) => a.depth - b.depth);
     for (const item of visiblePetals) {
       drawPetal(item.p, spin, scale * bloom, cx, cy, tilt, now);
+    }
+    // Draw only four labels after the petal surfaces, one per selected outer petal.
+    for (const item of visiblePetals) {
+      drawPetalLabel(item.p, spin, scale * bloom, cx, cy, tilt);
     }
 
     drawCenter(cx, cy, scale * bloom, now);
