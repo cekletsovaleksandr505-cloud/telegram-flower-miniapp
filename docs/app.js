@@ -223,25 +223,8 @@
     ctx.lineWidth = Math.max(.65, scale * .0045);
     ctx.stroke();
 
-    // Whole words are printed across the petals, never shuffled character-by-character.
-    const rows = [0.39, 0.58, 0.75];
-    for (const u of rows) {
-      const center = project(petalPoint(p, u, 0), spin, scale, cx, cy, tilt);
-      const before = project(petalPoint(p, Math.max(0, u - .035), 0), spin, scale, cx, cy, tilt);
-      const after = project(petalPoint(p, Math.min(1, u + .035), 0), spin, scale, cx, cy, tilt);
-      const angle = Math.atan2(after.y - before.y, after.x - before.x);
-      ctx.save();
-      ctx.translate(center.x, center.y);
-      ctx.rotate(angle);
-      ctx.font = `600 ${Math.max(5, scale * .041)}px ui-monospace, monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(255, 225, 238, .78)';
-      ctx.shadowColor = 'rgba(255, 190, 220, .8)';
-      ctx.shadowBlur = 3;
-      ctx.fillText(WORD, 0, 0, scale * .48);
-      ctx.restore();
-    }
+    // Keep petal surfaces clean. The phrase is shown once below the flower
+    // so overlapping petals never duplicate or collide with the lettering.
   }
 
   function drawCenter(cx, cy, scale, t) {
