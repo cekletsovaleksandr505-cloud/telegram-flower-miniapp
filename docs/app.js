@@ -16,7 +16,7 @@
   }
 
   const TAU = Math.PI * 2;
-  const WORD = 'для тебя';
+  const WORD = 'ты классная';
   let w = 0, h = 0, dpr = 1, frame = 0, started = performance.now();
   let sparkles = [];
 
