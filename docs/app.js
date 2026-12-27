@@ -75,10 +75,7 @@
       + p.lip * curl * (0.35 + edge * 0.65)
       + 0.018 * Math.sin(u * 7 + p.phase) * (1 - edge);
 
-    // Keep the petal rooted at its radial position, but rotate its
-    // individual axis slightly so the lower petals fan naturally.
-    const axis = p.angle + (p.twist || 0);
-    const c = Math.cos(axis), s = Math.sin(axis);
+    const c = Math.cos(p.angle), s = Math.sin(p.angle);
     return {
       x: xLocal * c - yLocal * s,
       y: xLocal * s + yLocal * c,
@@ -99,11 +96,7 @@
       for (let i = 0; i < layer.count; i++) {
         petals.push({
           ...layer,
-          layerIndex: li,
           angle: (i / layer.count) * TAU + layer.offset,
-          // A slight per-petal twist keeps neighboring petals from pointing
-          // in one rigid direction, especially along the lower edge.
-          twist: Math.sin(i * 2.37 + li * 1.61) * (li === 0 ? 0.30 : 0.22),
           phase: i * 1.7 + li * 0.83,
           // Four outer petals carry one well-spaced inscription each.
           label: li === 0 && [0, 2, 5, 7].includes(i),
@@ -167,7 +160,7 @@
     const wid = scale * 0.15;
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(direction * -0.55);
+    ctx.rotate(direction < 0 ? Math.PI + 0.55 : -0.55);
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.bezierCurveTo(len * .18, -wid * 1.05, len * .78, -wid * .85, len, 0);
@@ -330,12 +323,7 @@
       const center = project(petalPoint(p, .55, 0), spin, scale * bloom, cx, cy, tilt);
       return { p, depth: center.depth };
     });
-    // Draw the outer ring first and the inner curled petals last.
-    // Sorting every petal only by depth mixed the layers and produced a
-    // compressed, one-direction-looking cluster near the bottom.
-    visiblePetals.sort((a, b) =>
-      a.p.layerIndex - b.p.layerIndex || a.depth - b.depth
-    );
+    visiblePetals.sort((a, b) => a.depth - b.depth);
     for (const item of visiblePetals) {
       drawPetal(item.p, spin, scale * bloom, cx, cy, tilt, now);
     }
